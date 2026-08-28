@@ -8,6 +8,7 @@ import {
   getTestScores,
 } from "@/lib/data";
 import { evaluateRisk } from "@/lib/risk";
+import { Card, cx } from "@/components/ui";
 
 export default async function DashboardOverviewPage() {
   const batch = await getCurrentBatch();
@@ -35,52 +36,57 @@ export default async function DashboardOverviewPage() {
   const pendingCount = fees.filter((f) => f.status === "pending").length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-xl font-semibold">{batch.name}</h1>
-        <p className="text-sm text-gray-600">
-          {batch.subject} · {students.length} students
+        <h1 className="text-xl font-semibold text-ink">{batch.name}</h1>
+        <p className="text-sm text-ink-soft">
+          {batch.subject} · {students.length} student{students.length === 1 ? "" : "s"}
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard label="Students" value={students.length} />
-        <StatCard label="Fees overdue" value={overdueCount} tone={overdueCount > 0 ? "bad" : "good"} />
-        <StatCard label="Fees pending" value={pendingCount} />
+        <StatCard label="Fees overdue" value={overdueCount} tone={overdueCount > 0 ? "danger" : "success"} />
+        <StatCard label="Fees pending" value={pendingCount} tone="warning" />
       </div>
 
       <section>
-        <h2 className="mb-2 text-lg font-semibold text-red-700">
-          Needs attention {risks.length > 0 && `(${risks.length})`}
-        </h2>
+        <div className="mb-3 flex items-center gap-2">
+          <h2 className="text-base font-semibold text-ink">Needs attention</h2>
+          {risks.length > 0 && (
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-semibold text-white">
+              {risks.length}
+            </span>
+          )}
+        </div>
         {risks.length === 0 ? (
-          <p className="rounded-md border border-gray-200 bg-white p-4 text-sm text-gray-600">
-            No students flagged right now. Nice work!
-          </p>
+          <Card className="text-sm text-ink-soft">No students flagged right now. Nice work.</Card>
         ) : (
           <ul className="space-y-2">
             {risks.map((r) => (
-              <li
-                key={r.student.id}
-                className="rounded-md border border-red-200 bg-red-50 p-3"
-              >
-                <div className="font-medium text-red-900">{r.student.name}</div>
-                <ul className="mt-1 list-inside list-disc text-sm text-red-800">
-                  {r.reasons.map((reason, i) => (
-                    <li key={i}>{reason}</li>
-                  ))}
-                </ul>
+              <li key={r.student.id}>
+                <Card className="border-[color:var(--color-danger)]/25 bg-danger-soft/40">
+                  <div className="font-medium text-ink">{r.student.name}</div>
+                  <ul className="mt-1.5 space-y-1">
+                    {r.reasons.map((reason, i) => (
+                      <li key={i} className="flex items-start gap-1.5 text-sm text-[var(--color-danger-soft-text)]">
+                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-current" />
+                        {reason}
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <div className="flex gap-3 text-sm">
-        <Link href="/dashboard/fees" className="text-gray-900 underline">
+      <div className="flex flex-wrap gap-4 text-sm">
+        <Link href="/dashboard/fees" className="font-medium text-primary hover:underline">
           Go to fee tracking →
         </Link>
-        <Link href="/dashboard/attendance" className="text-gray-900 underline">
+        <Link href="/dashboard/attendance" className="font-medium text-primary hover:underline">
           Mark today&apos;s attendance →
         </Link>
       </div>
@@ -95,14 +101,20 @@ function StatCard({
 }: {
   label: string;
   value: number;
-  tone?: "neutral" | "good" | "bad";
+  tone?: "neutral" | "success" | "warning" | "danger";
 }) {
   const toneClass =
-    tone === "bad" ? "text-red-700" : tone === "good" ? "text-green-700" : "text-gray-900";
+    tone === "danger"
+      ? "text-[var(--color-danger-soft-text)]"
+      : tone === "success"
+        ? "text-[var(--color-success-soft-text)]"
+        : tone === "warning"
+          ? "text-[var(--color-warning-soft-text)]"
+          : "text-ink";
   return (
-    <div className="rounded-md border border-gray-200 bg-white p-4">
-      <div className="text-sm text-gray-600">{label}</div>
-      <div className={`text-2xl font-semibold ${toneClass}`}>{value}</div>
-    </div>
+    <Card>
+      <div className="text-sm text-ink-soft">{label}</div>
+      <div className={cx("mt-1 text-2xl font-semibold", toneClass)}>{value}</div>
+    </Card>
   );
 }

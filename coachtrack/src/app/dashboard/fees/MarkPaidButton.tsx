@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { markFeePaid } from "./actions";
+import { buttonClass } from "@/components/ui";
 
 export function MarkPaidButton({ feeId }: { feeId: string }) {
   const [isPending, startTransition] = useTransition();
@@ -10,9 +11,9 @@ export function MarkPaidButton({ feeId }: { feeId: string }) {
     <button
       onClick={() => startTransition(() => markFeePaid(feeId))}
       disabled={isPending}
-      className="rounded-md bg-green-700 px-3 py-1 text-sm text-white hover:bg-green-800 disabled:opacity-50"
+      className={buttonClass({ variant: "primary", size: "sm" })}
     >
-      {isPending ? "Saving..." : "Mark paid"}
+      {isPending ? "Saving…" : "Mark paid"}
     </button>
   );
 }

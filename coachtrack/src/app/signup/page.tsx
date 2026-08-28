@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Card, Field, buttonClass, inputClass } from "@/components/ui";
 import { signup } from "./actions";
 
 export default async function SignupPage(props: PageProps<"/signup">) {
@@ -6,54 +7,54 @@ export default async function SignupPage(props: PageProps<"/signup">) {
   const error = typeof searchParams.error === "string" ? searchParams.error : null;
 
   return (
-    <main className="flex flex-1 items-center justify-center p-8">
-      <form
-        action={signup}
-        className="w-full max-w-sm space-y-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
-      >
-        <h1 className="text-xl font-semibold">Create your account</h1>
-
-        {error && (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </p>
-        )}
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Email</label>
-          <input
-            type="email"
-            name="email"
-            required
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-          />
+    <main className="flex flex-1 items-center justify-center bg-bg p-6">
+      <div className="w-full max-w-sm">
+        <div className="mb-6 flex flex-col items-center gap-3 text-center">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">
+            CT
+          </span>
+          <div>
+            <h1 className="text-lg font-semibold text-ink">Create your account</h1>
+            <p className="mt-1 text-sm text-ink-soft">One teacher, one batch, free to start.</p>
+          </div>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Password</label>
-          <input
-            type="password"
-            name="password"
-            required
-            minLength={6}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-          />
-        </div>
+        <Card>
+          <form action={signup} className="space-y-4">
+            {error && (
+              <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-[var(--color-danger-soft-text)]">
+                {error}
+              </p>
+            )}
 
-        <button
-          type="submit"
-          className="w-full rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-        >
-          Sign up
-        </button>
+            <Field label="Email">
+              <input type="email" name="email" required className={inputClass} autoComplete="email" />
+            </Field>
 
-        <p className="text-center text-sm text-gray-600">
-          Already have an account?{" "}
-          <Link href="/login" className="font-medium text-gray-900 underline">
-            Log in
-          </Link>
-        </p>
-      </form>
+            <Field label="Password">
+              <input
+                type="password"
+                name="password"
+                required
+                minLength={6}
+                className={inputClass}
+                autoComplete="new-password"
+              />
+            </Field>
+
+            <button type="submit" className={buttonClass({ className: "w-full" })}>
+              Sign up
+            </button>
+
+            <p className="text-center text-sm text-ink-soft">
+              Already have an account?{" "}
+              <Link href="/login" className="font-medium text-primary hover:underline">
+                Log in
+              </Link>
+            </p>
+          </form>
+        </Card>
+      </div>
     </main>
   );
 }

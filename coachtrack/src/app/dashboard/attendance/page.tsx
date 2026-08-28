@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getAttendanceForDate, getCurrentBatch, getStudents } from "@/lib/data";
 import { AttendanceToggle } from "./AttendanceToggle";
+import { Card, buttonClass, inputClass } from "@/components/ui";
 
 export default async function AttendancePage(props: PageProps<"/dashboard/attendance">) {
   const searchParams = await props.searchParams;
@@ -21,42 +22,32 @@ export default async function AttendancePage(props: PageProps<"/dashboard/attend
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Attendance</h1>
-          <p className="text-sm text-gray-600">Tap present/absent for each student.</p>
+          <h1 className="text-xl font-semibold text-ink">Attendance</h1>
+          <p className="text-sm text-ink-soft">Tap present/absent for each student.</p>
         </div>
         <form className="flex items-center gap-2">
-          <input
-            type="date"
-            name="date"
-            defaultValue={date}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm"
-          />
-          <button
-            type="submit"
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100"
-          >
+          <input type="date" name="date" defaultValue={date} className={inputClass} />
+          <button type="submit" className={buttonClass({ variant: "outline" })}>
             Go
           </button>
         </form>
       </div>
 
       {students.length === 0 ? (
-        <p className="rounded-md border border-gray-200 bg-white p-4 text-sm text-gray-600">
-          No students yet. Add students first.
-        </p>
+        <Card className="text-sm text-ink-soft">No students yet. Add students first.</Card>
       ) : (
-        <ul className="divide-y divide-gray-100 rounded-md border border-gray-200 bg-white">
+        <Card className="divide-y divide-border-soft p-0" padded={false}>
           {students.map((s) => (
-            <li key={s.id} className="flex items-center justify-between p-3">
-              <span className="font-medium">{s.name}</span>
+            <div key={s.id} className="flex items-center justify-between p-4">
+              <span className="font-medium text-ink">{s.name}</span>
               <AttendanceToggle
                 studentId={s.id}
                 date={date}
                 current={attendance[s.id]?.status ?? null}
               />
-            </li>
+            </div>
           ))}
-        </ul>
+        </Card>
       )}
     </div>
   );

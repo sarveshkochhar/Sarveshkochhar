@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { getParentLinkAction } from "./actions";
+import { buttonClass } from "@/components/ui";
 
 export function ParentLinkButton({ studentId }: { studentId: string }) {
   const [isPending, startTransition] = useTransition();
@@ -25,8 +26,10 @@ export function ParentLinkButton({ studentId }: { studentId: string }) {
   if (link) {
     return (
       <div className="flex items-center gap-2 text-sm">
-        <code className="max-w-[220px] truncate rounded bg-gray-100 px-2 py-1">{link}</code>
-        <button onClick={copy} className="text-gray-900 underline">
+        <code className="max-w-[200px] truncate rounded-md bg-[var(--color-border-soft)] px-2 py-1 text-xs text-ink-soft">
+          {link}
+        </code>
+        <button onClick={copy} className="font-medium text-primary hover:underline">
           {copied ? "Copied!" : "Copy"}
         </button>
       </div>
@@ -34,12 +37,8 @@ export function ParentLinkButton({ studentId }: { studentId: string }) {
   }
 
   return (
-    <button
-      onClick={handleClick}
-      disabled={isPending}
-      className="rounded-md border border-gray-300 px-3 py-1 text-sm hover:bg-gray-100 disabled:opacity-50"
-    >
-      {isPending ? "Generating..." : "Get parent link"}
+    <button onClick={handleClick} disabled={isPending} className={buttonClass({ variant: "outline", size: "sm" })}>
+      {isPending ? "Generating…" : "Get parent link"}
     </button>
   );
 }

@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { markAttendance } from "./actions";
 import type { AttendanceStatus } from "@/lib/database.types";
+import { cx } from "@/components/ui";
 
 export function AttendanceToggle({
   studentId,
@@ -24,22 +25,24 @@ export function AttendanceToggle({
       <button
         onClick={() => set("present")}
         disabled={isPending}
-        className={`rounded-md px-3 py-1 text-sm font-medium ${
+        className={cx(
+          "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50",
           current === "present"
-            ? "bg-green-700 text-white"
-            : "border border-gray-300 text-gray-700 hover:bg-gray-100"
-        }`}
+            ? "bg-success text-white"
+            : "border border-border text-ink-soft hover:bg-[var(--color-border-soft)]"
+        )}
       >
         Present
       </button>
       <button
         onClick={() => set("absent")}
         disabled={isPending}
-        className={`rounded-md px-3 py-1 text-sm font-medium ${
+        className={cx(
+          "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50",
           current === "absent"
-            ? "bg-red-700 text-white"
-            : "border border-gray-300 text-gray-700 hover:bg-gray-100"
-        }`}
+            ? "bg-danger text-white"
+            : "border border-border text-ink-soft hover:bg-[var(--color-border-soft)]"
+        )}
       >
         Absent
       </button>

@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { buttonClass } from "@/components/ui";
+import { NavLink } from "./nav-link";
 import { logout } from "./actions";
 
 const NAV = [
@@ -19,32 +20,29 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!user) redirect("/login");
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-gray-200 bg-white">
+    <div className="flex min-h-screen flex-col bg-bg">
+      <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <span className="text-lg font-semibold">CoachTrack</span>
-          <div className="flex items-center gap-4 text-sm text-gray-600">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-xs font-bold text-white">
+              CT
+            </span>
+            <span className="font-semibold text-ink">CoachTrack</span>
+          </div>
+          <div className="flex items-center gap-3 text-sm text-ink-soft">
             <span className="hidden sm:inline">{user.email}</span>
             <form action={logout}>
-              <button className="rounded-md border border-gray-300 px-3 py-1 hover:bg-gray-100">
-                Log out
-              </button>
+              <button className={buttonClass({ variant: "outline", size: "sm" })}>Log out</button>
             </form>
           </div>
         </div>
-        <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-2 text-sm">
+        <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-2">
           {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-md px-3 py-1.5 whitespace-nowrap text-gray-700 hover:bg-gray-100"
-            >
-              {item.label}
-            </Link>
+            <NavLink key={item.href} href={item.href} label={item.label} />
           ))}
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 p-4">{children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-6">{children}</main>
     </div>
   );
 }

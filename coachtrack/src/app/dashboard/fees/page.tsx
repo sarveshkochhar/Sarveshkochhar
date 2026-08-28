@@ -3,11 +3,12 @@ import { getCurrentBatch, getFeesForBatch, getStudents } from "@/lib/data";
 import { addFee } from "./actions";
 import { MarkPaidButton } from "./MarkPaidButton";
 import { ReminderButton } from "./ReminderButton";
+import { Badge, Card, buttonClass, inputClass, type BadgeTone } from "@/components/ui";
 
-const STATUS_STYLES: Record<string, string> = {
-  paid: "bg-green-100 text-green-800",
-  pending: "bg-gray-100 text-gray-700",
-  overdue: "bg-red-100 text-red-800",
+const STATUS_TONE: Record<string, "success" | "neutral" | "danger"> = {
+  paid: "success",
+  pending: "neutral",
+  overdue: "danger",
 };
 
 export default async function FeesPage() {
@@ -22,83 +23,69 @@ export default async function FeesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold">Fee tracking</h1>
-        <p className="text-sm text-gray-600">
+        <h1 className="text-xl font-semibold text-ink">Fee tracking</h1>
+        <p className="text-sm text-ink-soft">
           Fees auto-flag as overdue {batch.fee_overdue_grace_days} days past the due date.
         </p>
       </div>
 
-      <details className="rounded-md border border-gray-200 bg-white p-4">
-        <summary className="cursor-pointer text-sm font-medium">+ Add a fee record</summary>
-        <form action={addFee} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-4">
-          <select
-            name="student_id"
-            required
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm sm:col-span-2"
-          >
-            <option value="">Select student</option>
-            {students.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-          <input
-            name="amount"
-            type="number"
-            min="0"
-            step="0.01"
-            required
-            placeholder="Amount (₹)"
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm"
-          />
-          <input
-            name="due_date"
-            type="date"
-            required
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm"
-          />
-          <button
-            type="submit"
-            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 sm:col-span-4"
-          >
-            Add fee
-          </button>
-        </form>
-      </details>
+      <Card className="p-0" padded={false}>
+        <details>
+          <summary className="cursor-pointer px-5 py-4 text-sm font-medium text-ink">
+            + Add a fee record
+          </summary>
+          <form action={addFee} className="grid grid-cols-1 gap-3 px-5 pb-5 sm:grid-cols-4">
+            <select name="student_id" required className={inputClass + " sm:col-span-2"}>
+              <option value="">Select student</option>
+              {students.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+            <input
+              name="amount"
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              placeholder="Amount (₹)"
+              className={inputClass}
+            />
+            <input name="due_date" type="date" required className={inputClass} />
+            <button type="submit" className={buttonClass({ className: "sm:col-span-4" })}>
+              Add fee
+            </button>
+          </form>
+        </details>
+      </Card>
 
       {fees.length === 0 ? (
-        <p className="rounded-md border border-gray-200 bg-white p-4 text-sm text-gray-600">
-          No fee records yet. Add one above.
-        </p>
+        <Card className="text-sm text-ink-soft">No fee records yet. Add one above.</Card>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-gray-200 bg-white">
+        <Card className="overflow-x-auto p-0" padded={false}>
           <table className="w-full text-sm">
-            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-600">
+            <thead className="border-b border-border bg-[var(--color-border-soft)]/60 text-left text-ink-soft">
               <tr>
-                <th className="px-4 py-2">Student</th>
-                <th className="px-4 py-2">Amount</th>
-                <th className="px-4 py-2">Due date</th>
-                <th className="px-4 py-2">Status</th>
-                <th className="px-4 py-2">Actions</th>
+                <th className="px-5 py-2.5 font-medium">Student</th>
+                <th className="px-5 py-2.5 font-medium">Amount</th>
+                <th className="px-5 py-2.5 font-medium">Due date</th>
+                <th className="px-5 py-2.5 font-medium">Status</th>
+                <th className="px-5 py-2.5 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
               {fees.map((fee) => (
-                <tr key={fee.id} className="border-b border-gray-100 last:border-0">
-                  <td className="px-4 py-3 font-medium">{fee.student?.name}</td>
-                  <td className="px-4 py-3">₹{fee.amount}</td>
-                  <td className="px-4 py-3">
+                <tr key={fee.id} className="border-b border-border-soft last:border-0">
+                  <td className="px-5 py-3 font-medium text-ink">{fee.student?.name}</td>
+                  <td className="px-5 py-3 text-ink-soft">₹{fee.amount}</td>
+                  <td className="px-5 py-3 text-ink-soft">
                     {new Date(fee.due_date).toLocaleDateString("en-IN")}
                   </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[fee.status]}`}
-                    >
-                      {fee.status}
-                    </span>
+                  <td className="px-5 py-3">
+                    <Badge tone={STATUS_TONE[fee.status] as BadgeTone}>{fee.status}</Badge>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-5 py-3">
                     <div className="flex flex-wrap gap-2">
                       {fee.status !== "paid" && (
                         <>
@@ -112,7 +99,7 @@ export default async function FeesPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </Card>
       )}
     </div>
   );

@@ -2,11 +2,12 @@ import { notFound } from "next/navigation";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { attendancePercent } from "@/lib/risk";
 import type { Attendance, Fee, Student, TestScore } from "@/lib/database.types";
+import { Badge, type BadgeTone } from "@/components/ui";
 
-const STATUS_STYLES: Record<string, string> = {
-  paid: "bg-green-100 text-green-800",
-  pending: "bg-gray-100 text-gray-700",
-  overdue: "bg-red-100 text-red-800",
+const STATUS_TONE: Record<string, BadgeTone> = {
+  paid: "success",
+  pending: "neutral",
+  overdue: "danger",
 };
 
 export default async function ParentViewPage(props: PageProps<"/parent/[token]">) {
@@ -58,68 +59,146 @@ export default async function ParentViewPage(props: PageProps<"/parent/[token]">
   const feeList = (fees as Fee[]) ?? [];
   const latestFee = feeList[0];
   const scoreList = (scores as TestScore[]) ?? [];
+  const studentRow = student as Student;
 
   return (
-    <main className="mx-auto min-h-screen max-w-md space-y-5 p-4">
-      <header className="pt-2">
-        <h1 className="text-xl font-semibold">{(student as Student).name}</h1>
-        <p className="text-sm text-gray-600">CoachTrack parent view</p>
-      </header>
+    <main className="min-h-screen bg-bg pb-8">
+      <div className="bg-primary px-5 pt-8 pb-14 text-white">
+        <span className="text-xs font-medium tracking-wide text-white/70 uppercase">
+          CoachTrack
+        </span>
+        <h1 className="mt-1 text-2xl font-semibold">{studentRow.name}</h1>
+      </div>
 
-      <section className="rounded-lg border border-gray-200 bg-white p-4">
-        <h2 className="text-sm font-medium text-gray-600">Attendance (last 30 days)</h2>
-        <p className="mt-1 text-3xl font-bold">{pct === null ? "—" : `${pct}%`}</p>
-      </section>
-
-      <section className="rounded-lg border border-gray-200 bg-white p-4">
-        <h2 className="text-sm font-medium text-gray-600">Fee status</h2>
-        {latestFee ? (
-          <div className="mt-1 flex items-center justify-between">
-            <span className="text-lg font-semibold">₹{latestFee.amount}</span>
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[latestFee.status]}`}
-            >
-              {latestFee.status}
-            </span>
+      <div className="mx-auto -mt-8 max-w-md space-y-4 px-4">
+        <section className="flex items-center gap-4 rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
+          <AttendanceRing percent={pct} />
+          <div>
+            <div className="text-sm font-medium text-ink-soft">Attendance</div>
+            <div className="text-xs text-ink-faint">Last 30 days</div>
           </div>
-        ) : (
-          <p className="mt-1 text-sm text-gray-500">No fee records yet.</p>
-        )}
-        {feeList.length > 1 && (
-          <ul className="mt-3 space-y-1 text-sm text-gray-600">
-            {feeList.slice(1, 4).map((f) => (
-              <li key={f.id} className="flex justify-between">
-                <span>{new Date(f.due_date).toLocaleDateString("en-IN")}</span>
-                <span>
-                  ₹{f.amount} · {f.status}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        </section>
 
-      <section className="rounded-lg border border-gray-200 bg-white p-4">
-        <h2 className="text-sm font-medium text-gray-600">Recent test scores</h2>
-        {scoreList.length === 0 ? (
-          <p className="mt-1 text-sm text-gray-500">No scores logged yet.</p>
-        ) : (
-          <ul className="mt-2 space-y-1 text-sm">
-            {scoreList.map((s) => (
-              <li key={s.id} className="flex justify-between">
-                <span>{s.test_name}</span>
-                <span className="font-medium">
-                  {s.score}/{s.total_marks}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <section className="rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
+          <h2 className="text-sm font-medium text-ink-soft">Fee status</h2>
+          {latestFee ? (
+            <div className="mt-2 flex items-center justify-between">
+              <span className="text-xl font-semibold text-ink">
+                ₹{Number(latestFee.amount).toLocaleString("en-IN")}
+              </span>
+              <Badge tone={STATUS_TONE[latestFee.status]}>{latestFee.status}</Badge>
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-ink-faint">No fee records yet.</p>
+          )}
+          {feeList.length > 1 && (
+            <ul className="mt-3 divide-y divide-border-soft border-t border-border-soft text-sm">
+              {feeList.slice(1, 4).map((f) => (
+                <li key={f.id} className="flex items-center justify-between py-2">
+                  <span className="text-ink-soft">
+                    {new Date(f.due_date).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                    })}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="font-medium text-ink">
+                      ₹{Number(f.amount).toLocaleString("en-IN")}
+                    </span>
+                    <Badge tone={STATUS_TONE[f.status]}>{f.status}</Badge>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-      <p className="pb-4 text-center text-xs text-gray-400">
-        This link is unique to {(student as Student).name} -- please don&apos;t share it.
-      </p>
+        <section className="rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
+          <h2 className="text-sm font-medium text-ink-soft">Recent test scores</h2>
+          {scoreList.length === 0 ? (
+            <p className="mt-2 text-sm text-ink-faint">No scores logged yet.</p>
+          ) : (
+            <ul className="mt-3 space-y-3">
+              {scoreList.map((s) => {
+                const percent = Math.round((s.score / s.total_marks) * 100);
+                return (
+                  <li key={s.id}>
+                    <div className="mb-1 flex items-center justify-between text-sm">
+                      <span className="text-ink">{s.test_name}</span>
+                      <span className="font-medium text-ink">
+                        {s.score}/{s.total_marks}
+                      </span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[var(--color-border-soft)]">
+                      <div
+                        className="h-full rounded-full bg-primary"
+                        style={{ width: `${Math.min(100, Math.max(4, percent))}%` }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <p className="pt-2 text-center text-xs text-ink-faint">
+          This link is unique to {studentRow.name} — please don&apos;t share it.
+        </p>
+      </div>
     </main>
+  );
+}
+
+function AttendanceRing({ percent }: { percent: number | null }) {
+  const size = 64;
+  const stroke = 6;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const value = percent ?? 0;
+  const offset = circumference - (value / 100) * circumference;
+  const ringColor =
+    percent === null
+      ? "var(--color-border)"
+      : percent >= 75
+        ? "var(--color-success)"
+        : percent >= 50
+          ? "var(--color-warning)"
+          : "var(--color-danger)";
+
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0 -rotate-90">
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke="var(--color-border-soft)"
+        strokeWidth={stroke}
+      />
+      {percent !== null && (
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={ringColor}
+          strokeWidth={stroke}
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+        />
+      )}
+      <text
+        x="50%"
+        y="50%"
+        dy="0.35em"
+        textAnchor="middle"
+        transform={`rotate(90 ${size / 2} ${size / 2})`}
+        className="fill-ink text-[15px] font-semibold"
+      >
+        {percent === null ? "—" : `${percent}%`}
+      </text>
+    </svg>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { sendReminderAction } from "./actions";
+import { buttonClass } from "@/components/ui";
 
 export function ReminderButton({ feeId }: { feeId: string }) {
   const [isPending, startTransition] = useTransition();
@@ -20,13 +21,14 @@ export function ReminderButton({ feeId }: { feeId: string }) {
       <button
         onClick={handleClick}
         disabled={isPending}
-        className="rounded-md border border-gray-300 px-3 py-1 text-sm hover:bg-gray-100 disabled:opacity-50"
+        className={buttonClass({ variant: "outline", size: "sm" })}
       >
-        {isPending ? "Sending..." : "Send reminder"}
+        {isPending ? "Sending…" : "Send reminder"}
       </button>
       {toast && (
-        <div className="absolute top-full left-1/2 z-10 mt-2 w-max -translate-x-1/2 rounded-md bg-gray-900 px-3 py-1.5 text-xs text-white shadow-lg">
-          ✓ {toast}
+        <div className="absolute top-full left-1/2 z-10 mt-2 w-max -translate-x-1/2 rounded-lg bg-ink px-3 py-1.5 text-xs font-medium text-white shadow-lg">
+          <span className="mr-1 text-[var(--color-success)]">✓</span>
+          {toast}
         </div>
       )}
     </div>

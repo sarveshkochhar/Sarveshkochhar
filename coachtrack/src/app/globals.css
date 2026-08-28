@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand: deep teal (trust, calm focus) + warm amber (attention, reminders).
+     Deliberately not red/maroon — avoids the "urgent coaching-app" cliché
+     and reads calmer for a tool a teacher stares at every day. */
+  --color-ink: #14231f;
+  --color-ink-soft: #4b5a55;
+  --color-ink-faint: #7c8a85;
+
+  --color-bg: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-border: #e4e1d8;
+  --color-border-soft: #edeae1;
+
+  --color-primary: #0f6e64;
+  --color-primary-hover: #0b5951;
+  --color-primary-soft: #e4f2ef;
+  --color-primary-soft-text: #0b5951;
+
+  --color-accent: #c8720f;
+  --color-accent-hover: #a95e0b;
+  --color-accent-soft: #fbeee0;
+  --color-accent-soft-text: #a15709;
+
+  --color-success: #1a7a4c;
+  --color-success-soft: #e4f5ec;
+  --color-success-soft-text: #146b41;
+
+  --color-danger: #b5402e;
+  --color-danger-soft: #fbeae6;
+  --color-danger-soft-text: #a3392a;
+
+  --color-warning: #b5850f;
+  --color-warning-soft: #faf1de;
+  --color-warning-soft-text: #8f6a0c;
+
+  --shadow-card: 0 1px 2px rgba(20, 35, 31, 0.04), 0 1px 8px rgba(20, 35, 31, 0.04);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-ink-faint: var(--color-ink-faint);
+
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-border: var(--color-border);
+  --color-border-soft: var(--color-border-soft);
+
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-soft: var(--color-primary-soft);
+  --color-primary-soft-text: var(--color-primary-soft-text);
+
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-accent-soft-text: var(--color-accent-soft-text);
+
+  --color-success: var(--color-success);
+  --color-success-soft: var(--color-success-soft);
+  --color-success-soft-text: var(--color-success-soft-text);
+
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
+  --color-danger-soft-text: var(--color-danger-soft-text);
+
+  --color-warning: var(--color-warning);
+  --color-warning-soft: var(--color-warning-soft);
+  --color-warning-soft-text: var(--color-warning-soft-text);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+* {
+  border-color: var(--color-border);
+}
